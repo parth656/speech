@@ -1,0 +1,18 @@
+# personal data - never commit your own practice history
+data/
+*.db
+
+# downloaded model weights - large, regenerated on first run
+models/
+
+# python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# local nltk cache if generated in-project
+nltk_data/
+
+# streamlit local secrets
+.streamlit/secrets.toml

@@ -1,0 +1,11 @@
+streamlit>=1.50
+g2p-en
+nltk
+numpy
+pandas
+soundfile
+torch
+transformers
+faster-whisper
+piper-tts
+requests
