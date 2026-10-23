@@ -11,87 +11,47 @@ pinned: false
 
 # SpeechFix
 
-A personal misarticulation practice tool: diagnostic-first, phoneme-level
-feedback, built for your own daily practice. Not a clinical diagnostic
-tool — it's a practice companion. If the diagnostic turns up something
-that looks structural rather than a couple of specific sounds, that's
-worth an actual speech-language pathologist's opinion.
+SpeechFix is a personal speech-practice tool focused on phoneme-level feedback for articulation practice. It compares a target word's expected phonemes with a recognizer's output and presents potential substitutions, omissions, and additions.
 
-## What's actually tested vs. what needs your machine
+> This is an educational practice companion, not a clinical diagnostic tool. Seek an assessment from a qualified speech-language pathologist for persistent concerns.
 
-This was built in a sandboxed container with **no route to
-huggingface.co or download.pytorch.org** — confirmed directly (both
-return `host_not_allowed`). That means:
+## How it works
 
-**Fully tested here, working correctly:**
-- `db.py` — SQLite schema, session/attempt logging, weak-sound detection, streaks
-- `exercises.py` — diagnostic set (34 words / 16 sounds) and daily-set generation
-- `phoneme_engine.py`'s alignment algorithm — verified against simulated R→W and TH→F substitutions, an omission, and a clean match; correctly identifies each
-- `audio_io.py` — downmix + resample, verified against a synthetic stereo/44.1kHz WAV
-- `g2p_en` integration — real ARPABET output confirmed for test words
-- `llm_coach.py`'s fallback path — confirmed it produces sensible notes when Ollama isn't running
-- Piper's actual API (`PiperVoice.load`, `synthesize_wav`, `download_voice`) — introspected directly from the installed package so `tts.py` matches the real signatures, not guessed ones
+1. Select a target word or practice exercise.
+2. Record or provide an audio sample.
+3. Convert the target text to a phoneme sequence.
+4. Recognize phonemes in the recorded audio.
+5. Align the expected and recognized sequences.
+6. Show potential differences and save practice history.
 
-**Needs verification on your machine** (couldn't reach the model weights from here):
-- The wav2vec2 phoneme model's actual output format. `phoneme_engine.py` assumes it emits IPA-ish symbols matching `ARPABET_TO_IPA`'s values — this is a standard assumption but not verified against real audio. If your diagnostic scores look suspiciously low across the board (not just on your actual weak sounds), check a few raw `actual_ipa` outputs against `_IPA_EQUIVALENTS` in `phoneme_engine.py` and add any variant symbols you see. Five-minute fix, not a redesign.
-- `faster-whisper`'s `base` model performance on your CPU — should be fine per the model's design, just not timed on your actual hardware.
-- Piper voice download + synthesis end-to-end (API is verified correct, just not run against a live download).
+The exact recognizer output depends on the configured model and runtime environment. Validate real audio behavior before interpreting a score as an accurate measure of pronunciation.
 
-## Setup
+## Project components
+
+The repository README describes modules for database history, exercise generation, phoneme alignment, audio preprocessing, coaching feedback, and text-to-speech. Consult the source files for their precise interfaces and dependencies.
+
+## Run locally
 
 ```bash
-cd speechfix
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+git clone https://github.com/parth656/speech.git
+cd speech
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-(Skip the venv and add `--break-system-packages` to the pip command if
-you'd rather install globally — Fedora blocks unmanaged global installs
-otherwise.)
+Some optional speech models require downloading model weights. Network access, disk space, and CPU/GPU availability may affect first-run setup. Check the current requirements and source configuration if installation differs from these commands.
 
-First run will download, all requiring internet access once:
-- NLTK's `cmudict` + POS tagger data (~a few MB)
-- The wav2vec2 phoneme model (few hundred MB) — first recording you analyze
-- The Piper voice (`en_US-lessac-medium`, ~60MB) — first "Play reference" click
+## Privacy and safety
 
-For coaching notes: have `ollama serve` running with `mistral` pulled
-(`ollama pull mistral`). If Ollama isn't running, the app still works —
-it just uses the deterministic template notes instead of LLM-generated ones.
+Speech recordings may contain personal information. Keep recordings local unless you deliberately choose otherwise, protect local databases, and document how to delete history. Avoid using practice scores for medical or educational decisions without professional review.
 
-## Structure
+## Validation checklist
 
-- `app.py` — Streamlit UI: Diagnose / Practice / Progress tabs
-- `db.py` — SQLite persistence (sessions, attempts, per-sound stats, streaks)
-- `exercises.py` — word/sentence banks, diagnostic + daily set builders
-- `phoneme_engine.py` — G2P lookup, ARPABET↔IPA mapping, sequence alignment, wav2vec2 wrapper
-- `audio_io.py` — st.audio_input → clean mono 16kHz numpy array
-- `tts.py` — Piper wrapper for reference pronunciation audio
-- `llm_coach.py` — Ollama coaching notes with deterministic fallback
-- `data/speechfix.db` — created on first run
-
-## Running on Hugging Face Spaces vs. locally
-
-The code is identical either way — two things behave differently because
-of *where* it's running, not because of any Space-specific branch:
-
-- **Coaching notes**: Ollama won't be reachable from HF's servers, so
-  `llm_coach.py` will always use the deterministic fallback notes there
-  (already built in, nothing to change). Full Mistral-generated notes
-  only happen when you run this locally with `ollama serve` up.
-- **Progress data**: a free Space's disk is ephemeral across rebuilds —
-  `data/speechfix.db` can reset when you push a new commit. Fine for
-  trying it out remotely; for daily-use history that has to survive
-  rebuilds, running it locally (or adding HF's persistent storage,
-  which costs a small monthly fee) is the more solid choice.
-
-Set the Space to **private** so it's just you.
-
-## Resource note
-
-whisper-base + the phoneme model + Ollama loaded together can get tight
-in 8GB RAM. The pipeline is sequential by design (record → analyze →
-optionally hit Ollama for coaching text), not concurrent, to keep peak
-memory down. If it's still tight, drop `faster-whisper`'s model to
-`"tiny"` in `app.py`'s `get_whisper()`.
+- [ ] Test clean pronunciations and known phoneme substitutions.
+- [ ] Test silence, noisy audio, and unsupported sample rates.
+- [ ] Verify model outputs against real recordings.
+- [ ] Add screenshots and a short demo.
+- [ ] Document which features are fully tested and which require model downloads.
