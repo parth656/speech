@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="SpeakEasy India — a friendly voice-first speaking practice companion for Indian English, Hindi and Hinglish.">
+  <title>SpeakEasy India — Find your voice</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="SpeakEasy India home"><span class="brand-mark">S</span><span>SpeakEasy<span class="brand-india"> India</span></span></a>
+      <div class="side-label">YOUR SPACE</div>
+      <button class="nav-item active" data-view="practice"><span>◉</span> Practice room</button>
+      <button class="nav-item" data-view="progress"><span>▥</span> My progress</button>
+      <div class="sidebar-note"><span class="note-icon">✦</span><p><strong>Small steps count.</strong><br>Practice at your pace. There is no perfect accent here.</p></div>
+      <div class="profile"><div class="avatar">Y</div><div><strong>Your practice space</strong><small>Private on this device</small></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">YOUR DAILY SPEAKING SPACE</div><h1 id="page-title">Let's find your voice.</h1></div>
+        <div class="top-actions"><span class="privacy-pill"><span class="privacy-dot"></span> Private practice</span><button class="icon-button" id="help-btn" aria-label="How it works">?</button></div>
+      </header>
+
+      <section id="practice-view">
+        <div class="welcome-banner">
+          <div><div class="banner-kicker">A LITTLE PRACTICE, A LOT OF PROGRESS</div><h2>Speak freely. Grow confidently.</h2><p>A friendly space to practice conversations, interviews and everyday speaking.</p></div>
+          <div class="banner-art" aria-hidden="true"><div class="sound-orbit orbit-one"></div><div class="sound-orbit orbit-two"></div><div class="sound-core">♫</div></div>
+        </div>
+
+        <div class="workspace">
+          <section class="practice-card">
+            <div class="section-heading"><div><span class="step-tag">TODAY'S SESSION</span><h2>What shall we practice?</h2></div><span class="live-label"><span></span> READY WHEN YOU ARE</span></div>
+            <div class="mode-grid" role="group" aria-label="Choose practice mode">
+              <button class="mode-card selected" data-mode="daily"><span class="mode-icon peach">☀</span><strong>Everyday chat</strong><small>Build comfort in daily conversations</small></button>
+              <button class="mode-card" data-mode="interview"><span class="mode-icon lavender">▤</span><strong>Interview prep</strong><small>Practice clear, confident answers</small></button>
+              <button class="mode-card" data-mode="pronunciation"><span class="mode-icon mint">〰</span><strong>Speak clearly</strong><small>Read a prompt at your own pace</small></button>
+              <button class="mode-card" data-mode="free"><span class="mode-icon blue">✧</span><strong>Free speaking</strong><small>Talk about anything on your mind</small></button>
+            </div>
+
+            <div class="prompt-panel">
+              <div class="prompt-top"><span class="step-tag">YOUR SPEAKING PROMPT</span><button class="text-button" id="new-prompt">↻ New prompt</button></div>
+              <p class="prompt-text" id="prompt-text">Tell me about one small thing that made you happy recently.</p>
+              <div class="prompt-hint">There is no right or wrong answer. Try speaking for 30–60 seconds.</div>
+            </div>
+
+            <div class="voice-controls">
+              <div class="mic-wrap"><button class="mic-button" id="mic-button" aria-label="Start speaking"><span class="mic-symbol">🎙</span><span class="mic-ripple"></span></button></div>
+              <div class="voice-copy"><strong id="voice-title">Tap to start speaking</strong><p id="voice-status">Your browser will ask for microphone permission.</p><div class="voice-meta"><span id="language-label">English (India)</span><span>•</span><span id="timer">00:00</span></div></div>
+              <div class="voice-actions"><button class="secondary-button" id="stop-button" disabled>Finish</button></div>
+            </div>
+            <div class="noise-message" id="noise-message" role="status">Tip: Find a quiet spot and keep your phone about an arm's length away.</div>
+
+            <div class="transcript-area">
+              <div class="transcript-heading"><strong>Your words</strong><span id="transcript-state">Waiting for your voice…</span></div>
+              <div class="transcript-box" id="transcript" aria-live="polite">Your spoken words will appear here. If voice recognition is unavailable, you can type your answer below.</div>
+              <label class="sr-only" for="manual-answer">Type your answer</label>
+              <textarea id="manual-answer" rows="2" placeholder="Or type your answer here…"></textarea>
+              <div class="transcript-actions"><span class="tiny-note">Your practice history stays in this browser.</span><button class="primary-button" id="review-button">Get my feedback <span>→</span></button></div>
+            </div>
+          </section>
+
+          <aside class="coach-column">
+            <div class="coach-card">
+              <div class="coach-avatar">✦</div><div class="coach-tag">YOUR FRIENDLY COACH</div><h3>Progress, not perfection.</h3><p>I'll help you notice patterns and keep practicing — without judging your accent.</p>
+              <div class="coach-divider"></div>
+              <div class="coach-tip-title">A tiny speaking tip</div><p class="coach-tip" id="coach-tip">Take a gentle breath before you begin. Speak at a pace that feels comfortable.</p>
+              <button class="listen-tip" id="listen-tip">▶ Hear this tip</button>
+            </div>
+            <div class="stats-card"><div class="stats-title">YOUR PRACTICE SO FAR <span>↗</span></div><div class="stats-row"><div><strong id="session-count">0</strong><small>Sessions</small></div><div><strong id="minute-count">0</strong><small>Minutes</small></div><div><strong id="streak-count">0</strong><small>Day streak</small></div></div></div>
+            <div class="safety-note"><span>ⓘ</span><p>SpeakEasy is a practice companion, not a medical or speech diagnosis tool. For persistent speech concerns, consult a qualified speech-language professional.</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="progress-view" class="hidden">
+        <div class="progress-intro"><span class="step-tag">YOUR JOURNEY</span><h2>Every session is a step forward.</h2><p>Your practice history is stored only in this browser.</p></div>
+        <div class="progress-metrics"><div class="metric-card"><small>TOTAL SESSIONS</small><strong id="progress-sessions">0</strong></div><div class="metric-card"><small>MINUTES PRACTICED</small><strong id="progress-minutes">0</strong></div><div class="metric-card"><small>WORDS SPOKEN</small><strong id="progress-words">0</strong></div></div>
+        <div class="history-card"><div class="history-heading"><h3>Recent sessions</h3><button class="text-button" id="clear-history">Clear history</button></div><div id="history-list" class="history-list"><p class="empty-history">Your completed practice sessions will appear here.</p></div></div>
+      </section>
+
+      <footer class="footer"><span>Made for every voice in India 🇮🇳</span><span>Be patient with yourself. You're learning.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
