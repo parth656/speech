@@ -1,10 +1,11 @@
-name: Deploy SpeakEasy India to GitHub Pages
+name: Test and deploy SpeakEasy India
 
 on:
   push:
     branches: [main]
     paths:
       - "speakeasy/**"
+      - "tests/speakeasy/**"
       - ".github/workflows/speakeasy-pages.yml"
   workflow_dispatch:
 
@@ -18,7 +19,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate:
+    name: Validate prototype
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: node --check speakeasy/app.js
+      - name: Validate page structure and core features
+        run: python3 tests/speakeasy/validate.py
+
   deploy:
+    name: Deploy GitHub Pages
+    needs: validate
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
