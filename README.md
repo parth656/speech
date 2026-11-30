@@ -55,3 +55,16 @@ Speech recordings may contain personal information. Keep recordings local unless
 - [ ] Verify model outputs against real recordings.
 - [ ] Add screenshots and a short demo.
 - [ ] Document which features are fully tested and which require model downloads.
+
+
+---
+
+## SpeakEasy India — Voice-first speaking practice
+
+A separate browser-based prototype for everyday conversation, interview practice, read-aloud exercises and free speaking. It supports browser speech recognition (where available), Hindi and English locale selection, spoken feedback, and local practice history.
+
+- [Open the SpeakEasy prototype source](./speakeasy/)
+- [Prototype setup and deployment notes](./speakeasy/README.md)
+- [GitHub Pages deployment workflow](./.github/workflows/speakeasy-pages.yml)
+
+The prototype is an educational practice companion, not a clinical speech assessment tool. See its README for browser, accent, noise-handling and privacy limitations.
