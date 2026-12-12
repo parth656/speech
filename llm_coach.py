@@ -22,6 +22,11 @@ def _ollama_available() -> bool:
         return False
 
 
+def ollama_available() -> bool:
+    """True when a local Ollama server answers; otherwise coaching uses the built-in tips."""
+    return _ollama_available()
+
+
 def _call_ollama(prompt: str, model: str) -> str:
     resp = requests.post(
         OLLAMA_GENERATE_URL,

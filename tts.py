@@ -4,16 +4,20 @@ offline neural TTS). Used by "repeat after audio" practice mode.
 
 First use of a given voice downloads its .onnx + .onnx.json files
 (~60MB) - that needs internet access once. After that it's fully
-offline and fast on CPU. Voice download requires huggingface.co,
-which this build sandbox has no route to, so it couldn't be
-exercised end-to-end here - run it on your own machine to confirm.
+offline and fast on CPU. The voice download needs huggingface.co, so
+synthesis has not been exercised end-to-end in the automated tests;
+run "Repeat after audio" once on your own machine to confirm.
 """
 
 from pathlib import Path
 import wave
 
-from piper import PiperVoice
-from piper.download_voices import download_voice
+try:  # piper-tts >= 1.9 renamed the package; `piper` stops working in piper 2.0
+    from piper_tts import PiperVoice
+    from piper_tts.download_voices import download_voice
+except ImportError:  # older piper-tts
+    from piper import PiperVoice
+    from piper.download_voices import download_voice
 
 VOICE_DIR = Path(__file__).parent / "models" / "piper"
 VOICE_DIR.mkdir(parents=True, exist_ok=True)

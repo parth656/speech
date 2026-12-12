@@ -194,8 +194,11 @@ def score_attempt(word: str, audio_array, sample_rate: int, g2p, recognizer: "Ph
     expected_units = word_to_expected_units(word, g2p)
     actual_ipa = recognizer.transcribe(audio_array, sample_rate)
     diff = align_phonemes(expected_units, actual_ipa)
+    # Matches / all alignment steps: substitutions, omissions AND inserted
+    # (extra) sounds all count as errors, so a perfect match scores 1.0 and
+    # extra sounds can no longer leave the score unchanged.
     matches = sum(1 for d in diff if d["type"] == "match")
-    accuracy = matches / max(1, len(expected_units))
+    accuracy = matches / len(diff) if diff else 0.0
     return {
         "word": word,
         "expected_arpabet": [u["arpabet"] for u in expected_units],

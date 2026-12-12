@@ -1,70 +1,57 @@
----
-title: SpeechFix
-emoji: 🗣️
-colorFrom: blue
-colorTo: green
-sdk: streamlit
-sdk_version: "1.58.0"
-app_file: app.py
-pinned: false
----
-
 # SpeechFix
 
-SpeechFix is a personal speech-practice tool focused on phoneme-level feedback for articulation practice. It compares a target word's expected phonemes with a recognizer's output and presents potential substitutions, omissions, and additions.
+[![tests](https://github.com/parth656/speech/actions/workflows/tests.yml/badge.svg)](https://github.com/parth656/speech/actions/workflows/tests.yml)
 
-> This is an educational practice companion, not a clinical diagnostic tool. Seek an assessment from a qualified speech-language pathologist for persistent concerns.
+A Streamlit tool for practising English articulation with **phoneme-level** feedback. You say a word, a speech model writes down the sounds it heard, and SpeechFix compares them with the sounds the word should contain and shows which ones were substituted, dropped or added.
+
+> This is a practice aid, not a clinical diagnostic tool. Real recordings have not been used to measure how accurate it is. Ask a qualified speech-language pathologist about persistent concerns.
 
 ## How it works
 
-1. Select a target word or practice exercise.
-2. Record or provide an audio sample.
-3. Convert the target text to a phoneme sequence.
-4. Recognize phonemes in the recorded audio.
-5. Align the expected and recognized sequences.
-6. Show potential differences and save practice history.
+1. **Expected sounds.** `g2p_en` turns the target word into ARPABET phonemes, which are mapped to IPA (`phoneme_engine.py`).
+2. **Heard sounds.** A wav2vec2 phoneme model (`facebook/wav2vec2-lv-60-espeak-cv-ft` by default) transcribes the recording into IPA.
+3. **Alignment.** A phoneme-level edit-distance alignment labels each step `match`, `substitution`, `omission` (expected sound missing) or `insertion` (extra sound). Known notation variants such as `r` for `ɹ` count as matches.
+4. **Score.** Accuracy is matches divided by all alignment steps, so extra sounds lower the score as well as wrong or missing ones.
+5. **History.** Each attempt updates per-sound statistics and a practice streak in a local SQLite file, which is used to pick your weak sounds.
 
-The exact recognizer output depends on the configured model and runtime environment. Validate real audio behavior before interpreting a score as an accurate measure of pronunciation.
+## What is in the app
 
-## Project components
+| Tab | What it does |
+|---|---|
+| Diagnose | One word per sound and word position; builds your sound profile. |
+| Practice | *Read & get feedback*, *Repeat after audio* (reference voice from Piper TTS), *Free talk* (Whisper `base` transcript, flags words containing your weak sounds), and a *Daily set* weighted towards weak sounds. |
+| Progress | Streak, accuracy per sound over time, recent attempts. |
 
-The repository README describes modules for database history, exercise generation, phoneme alignment, audio preprocessing, coaching feedback, and text-to-speech. Consult the source files for their precise interfaces and dependencies.
+Coaching tips come from a local [Ollama](https://ollama.com) server (`mistral` by default) when one is running. Otherwise the app shows short built-in tips and says so under the result.
 
-## Run locally
+## Run it
 
 ```bash
-git clone https://github.com/parth656/speech.git
-cd speech
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+git clone https://github.com/parth656/speech.git && cd speech
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Some optional speech models require downloading model weights. Network access, disk space, and CPU/GPU availability may affect first-run setup. Check the current requirements and source configuration if installation differs from these commands.
+The first run downloads the phoneme model and Whisper weights from Hugging Face and the Piper voice (about 60 MB) the first time you press "Play reference", so it needs internet access and disk space once. `requirements.txt` is pinned to the versions available in December 2026; `torch` is large.
 
-## Privacy and safety
+Practice history is stored in `data/speechfix.db` on your machine and is excluded from git. Delete that file to erase it. Recordings are processed in memory and not saved by the app.
 
-Speech recordings may contain personal information. Keep recordings local unless you deliberately choose otherwise, protect local databases, and document how to delete history. Avoid using practice scores for medical or educational decisions without professional review.
+## Tests
 
-## Validation checklist
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
 
-- [ ] Test clean pronunciations and known phoneme substitutions.
-- [ ] Test silence, noisy audio, and unsupported sample rates.
-- [ ] Verify model outputs against real recordings.
-- [ ] Add screenshots and a short demo.
-- [ ] Document which features are fully tested and which require model downloads.
+20 tests cover the alignment, the scoring rule, practice history, exercise selection, the coaching fallback when Ollama is missing or fails, that the app page loads, and that the reference-audio button leaves no temp file behind. They use fake models, so they need no audio, no downloads and no Ollama.
 
+**Not covered:** real recordings, the wav2vec2 and Whisper models, Piper voice download and synthesis. Different phoneme models write IPA slightly differently; if a correct sound is marked as a substitution, add the variant to `_IPA_EQUIVALENTS` in `phoneme_engine.py`. `docs/VALIDATION.md` lists the checks to run with real audio.
 
----
+## Also in this repository: `speakeasy/`
 
-## SpeakEasy India — Voice-first speaking practice
+A separate, browser-only prototype ("SpeakEasy India") with its own README, tests in `tests/speakeasy` and a GitHub Pages workflow (`.github/workflows/speakeasy-pages.yml`). It does not use the Streamlit app.
 
-A separate browser-based prototype for everyday conversation, interview practice, read-aloud exercises and free speaking. It supports browser speech recognition (where available), Hindi and English locale selection, spoken feedback, and local practice history.
+## Hugging Face Space
 
-- [Open the SpeakEasy prototype source](./speakeasy/)
-- [Prototype setup and deployment notes](./speakeasy/README.md)
-- [GitHub Pages deployment workflow](./.github/workflows/speakeasy-pages.yml)
-
-The prototype is an educational practice companion, not a clinical speech assessment tool. See its README for browser, accent, noise-handling and privacy limitations.
+There is no Space for this app. The Hugging Face metadata block that used to sit at the top of this README (`sdk: streamlit`) was removed because it only has an effect on a Space; add it back if you deploy one. Ollama is not available on hosted services, so a hosted copy would always show the built-in tips.

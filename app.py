@@ -9,8 +9,10 @@ structural rather than a couple of specific sounds, that's worth an
 actual speech-language pathologist's opinion.
 """
 
+import os
 import random
 import tempfile
+from pathlib import Path
 
 import streamlit as st
 import pandas as pd
@@ -75,6 +77,8 @@ def run_attempt(word: str, phoneme: str, position: str, session_id: int):
     render_diff(result["diff"])
     st.progress(result["accuracy"])
     st.info(llm_coach.coach_note(word, result["diff"], result["accuracy"]))
+    if not llm_coach.ollama_available():
+        st.caption("Built-in tips shown: no local Ollama server was found, so AI coaching is off.")
     return result
 
 
@@ -151,8 +155,11 @@ def practice_tab():
         if st.button("🔊 Play reference"):
             with st.spinner("Generating reference audio..."):
                 tmp_path = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
-                tts.synthesize_to_file(word, tmp_path)
-                st.audio(tmp_path)
+                try:
+                    tts.synthesize_to_file(word, tmp_path)
+                    st.audio(Path(tmp_path).read_bytes(), format="audio/wav")
+                finally:
+                    os.unlink(tmp_path)  # was left behind in the temp folder on every click
 
         if "repeat_session_id" not in st.session_state:
             st.session_state.repeat_session_id = db.start_session("repeat_audio")
